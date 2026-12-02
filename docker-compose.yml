@@ -1,0 +1,29 @@
+# Two LiteLLM gateways, identical apart from guardrails (see build plan, Phase 1).
+# Host networking, bound to 127.0.0.1: containers reach laptop services at localhost,
+# and nothing is reachable from the network. Docker ignores `ports:` in host mode,
+# so each port comes from LiteLLM's --port flag.
+
+x-litellm-image: &litellm-image docker.litellm.ai/berriai/litellm:v1.112.0  # pinned for reproducibility
+
+services:
+  gateway-guarded:
+    image: *litellm-image
+    network_mode: host
+    env_file: .env
+    volumes:
+      - ./gateway:/app/gateway:ro
+    command: ["--config", "/app/gateway/config.yaml", "--host", "127.0.0.1", "--port", "4000"]
+
+  gateway-baseline:
+    image: *litellm-image
+    network_mode: host
+    env_file: .env
+    volumes:
+      - ./gateway:/app/gateway:ro
+    command: ["--config", "/app/gateway/config-baseline.yaml", "--host", "127.0.0.1", "--port", "4001"]
+
+  # guard-service (Prompt Guard 2, FastAPI) is added in Phase 2:
+  # guard-service:
+  #   build: ./guard_service
+  #   network_mode: host
+  #   env_file: .env

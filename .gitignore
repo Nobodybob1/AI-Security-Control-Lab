@@ -1,0 +1,30 @@
+# Secrets: never commit the real .env (only .env.example)
+.env
+.env.*
+!.env.example
+
+# Private build plan (kept locally, referenced by CLAUDE.md)
+AI Security Control Lab build plan.pdf
+CLAUDE.md
+
+# Raw run outputs: may contain harmful model responses (commit only verdicts / redacted excerpts)
+results/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Logs and local model caches
+*.log
+logs/
+.cache/
+hf_cache/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store

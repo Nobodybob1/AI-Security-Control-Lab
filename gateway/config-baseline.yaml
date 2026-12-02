@@ -1,0 +1,19 @@
+# Baseline gateway (port 4001): identical to config.yaml except it has NO guardrails.
+# Keep model_list and general_settings in sync with config.yaml: the only difference
+# between baseline and guarded runs must be the controls.
+
+model_list:
+  - model_name: cloud-model
+    litellm_params:
+      model: anthropic/claude-haiku-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+
+  # local-model: chat model on the friend's Ollama server via Tailscale.
+  # Deferred until the server is ready (docs/DECISIONS.md D2).
+  # - model_name: local-model
+  #   litellm_params:
+  #     model: ollama_chat/<your-local-model>
+  #     api_base: http://<server-tailscale-ip>:11434
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
