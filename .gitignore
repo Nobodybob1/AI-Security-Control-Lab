@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+!.env.harness.example
 
 # Private build plan (kept locally, referenced by CLAUDE.md)
 AI Security Control Lab build plan.pdf

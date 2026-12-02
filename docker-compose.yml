@@ -1,29 +1,76 @@
-# Two LiteLLM gateways, identical apart from guardrails (see build plan, Phase 1).
-# Host networking, bound to 127.0.0.1: containers reach laptop services at localhost,
-# and nothing is reachable from the network. Docker ignores `ports:` in host mode,
-# so each port comes from LiteLLM's --port flag.
+# Two LiteLLM gateways, identical apart from guardrails (see build plan, Phase 1),
+# plus the Postgres database they share (virtual keys, budgets, request logs).
+# Host networking, bound to 127.0.0.1: containers reach each other and laptop services
+# at localhost, and nothing is reachable from the network. Docker ignores `ports:` in
+# host mode, so each port comes from the --port / port flags below.
 
 x-litellm-image: &litellm-image docker.litellm.ai/berriai/litellm:v1.112.0  # pinned for reproducibility
 
+# Both gateways use the same database, so one virtual key works on both ports.
+# The password is set once, in .env (POSTGRES_PASSWORD).
+x-gateway-env: &gateway-env
+  DATABASE_URL: postgresql://litellm:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@127.0.0.1:5432/litellm
+
 services:
+  postgres:
+    image: postgres:17.12-alpine  # pinned for reproducibility
+    network_mode: host
+    environment:
+      POSTGRES_USER: litellm
+      POSTGRES_DB: litellm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    # Listen on localhost only: with host networking the default would be every interface.
+    command: ["postgres", "-c", "listen_addresses=127.0.0.1", "-c", "port=5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U litellm -d litellm"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
   gateway-guarded:
     image: *litellm-image
     network_mode: host
     env_file: .env
+    environment: *gateway-env
     volumes:
       - ./gateway:/app/gateway:ro
     command: ["--config", "/app/gateway/config.yaml", "--host", "127.0.0.1", "--port", "4000"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      # readiness = server up AND database connected
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4000/health/readiness')"]
+      interval: 3s
+      timeout: 5s
+      retries: 60
 
   gateway-baseline:
     image: *litellm-image
     network_mode: host
     env_file: .env
+    environment: *gateway-env
     volumes:
       - ./gateway:/app/gateway:ro
     command: ["--config", "/app/gateway/config-baseline.yaml", "--host", "127.0.0.1", "--port", "4001"]
+    depends_on:
+      # Start after the guarded gateway has set up the database tables,
+      # so the two don't run LiteLLM's schema migration at the same time.
+      gateway-guarded:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4001/health/readiness')"]
+      interval: 3s
+      timeout: 5s
+      retries: 60
 
   # guard-service (Prompt Guard 2, FastAPI) is added in Phase 2:
   # guard-service:
   #   build: ./guard_service
   #   network_mode: host
   #   env_file: .env
+
+volumes:
+  pgdata:
