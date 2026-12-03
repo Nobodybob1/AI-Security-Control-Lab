@@ -1,6 +1,7 @@
 """Standalone checks of the guard service against the real Prompt Guard 2 model (plan, Phase 2 step 2-3).
 
-Needs the model in the local Hugging Face cache (or HF_TOKEN set to download it).
+Needs a Hugging Face token (gated model): conftest.py takes HF_TOKEN from the environment or
+the repo's .env. The first run downloads the model (about 1 GB) into ~/.cache/huggingface.
 Run from guard_service/:  uv run pytest
 """
 
