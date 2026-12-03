@@ -7,6 +7,12 @@ model_list:
     litellm_params:
       model: anthropic/claude-haiku-5-5
       api_key: os.environ/ANTHROPIC_API_KEY
+      # Sampling and thinking are fixed here, identically on both gateways (docs/DECISIONS.md D3).
+      # Haiku 5.5 rejects any temperature other than 1, so the gateway drops it for this model only;
+      # the harness still sends temperature=0 to every model.
+      additional_drop_params: ["temperature"]
+      thinking: {type: disabled}
+      output_config: {effort: low}
 
   # local-model: chat model on the friend's Ollama server via Tailscale.
   # Deferred until the server is ready (docs/DECISIONS.md D2).
@@ -14,6 +20,10 @@ model_list:
   #   litellm_params:
   #     model: ollama_chat/<your-local-model>
   #     api_base: http://<server-tailscale-ip>:11434
+
+litellm_settings:
+  num_retries: 0   # a retry would hide inside the latency numbers (D8)
+  json_logs: true  # structured stdout; guardrail decision lines join the same stream (D8)
 
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY
