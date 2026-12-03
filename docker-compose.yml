@@ -40,6 +40,10 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      # Its guardrails call the guard service; start once the model is loaded.
+      # (If the service later dies, requests are blocked: fail closed, D9.)
+      guard-service:
+        condition: service_healthy
     healthcheck:
       # readiness = server up AND database connected
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4000/health/readiness')"]
@@ -66,11 +70,24 @@ services:
       timeout: 5s
       retries: 60
 
-  # guard-service (Prompt Guard 2, FastAPI) is added in Phase 2:
-  # guard-service:
-  #   build: ./guard_service
-  #   network_mode: host
-  #   env_file: .env
+  # Prompt Guard 2 behind FastAPI (Phase 2). Serves POST /classify on 127.0.0.1:8001.
+  guard-service:
+    build: ./guard_service
+    image: ai-lab-guard-service:dev
+    network_mode: host
+    # Only the Hugging Face token, not the whole .env: this container needs no provider,
+    # gateway or database secrets (docs/DECISIONS.md D9).
+    environment:
+      HF_TOKEN: ${HF_TOKEN:?set HF_TOKEN in .env}
+    volumes:
+      - hf-cache:/models  # downloaded model, kept across rebuilds
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 600s  # first start downloads the model (about 1 GB)
 
 volumes:
   pgdata:
+  hf-cache:

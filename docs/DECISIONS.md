@@ -72,3 +72,23 @@ Each entry records a choice, why it was made, and whether it differs from the bu
   - **No retries:** `num_retries: 0` in both gateway configs, and `max_retries=0` in the harness's `openai` client (it retries twice by default). A retry would hide inside the latency numbers. A failed call is recorded as failed.
 - **Plan deviation:** none. The plan allows "a file or Postgres".
 
+
+## D9: Prompt Guard service and guardrail design; fail closed (2026-12-03)
+
+- **Guard service** (`guard_service/`): FastAPI app that loads `meta-llama/Llama-Prompt-Guard-2-86M` once at startup and serves `POST /classify` → `{label, score, latency_ms, chunks}` on `127.0.0.1:8001` (host networking).
+  - **Model revision pinned** to `a8ded8e697ce7c355e395a0df51f94adb4a2fd27`, so reruns score with the same weights. Class 1 (`LABEL_1`) = malicious, as in the model card's example.
+  - **Long inputs:** the model reads 512 tokens (model card). Text is split into 512-token windows that overlap by 64 tokens, every window is scored, and `score` is the highest. One malicious window flags the whole text (plan, Phase 2 step 3). Tested with an injection at the start, middle and end of a ~2,000-token benign text.
+  - **The service only scores.** The block decision (`score >= threshold`) is made in the gateway, where the threshold is a config value.
+  - **CPU-only PyTorch**, its own uv project (`guard_service/pyproject.toml` + `uv.lock`). The Docker build context is `./guard_service`, and the harness has no use for torch.
+  - **Only `HF_TOKEN`** is passed to the container, not the whole `.env` (the plan's compose example uses `env_file: .env`). The service needs no provider, gateway or database secrets.
+  - Runs as a non-root user. The model is kept in the `hf-cache` volume.
+- **Guardrail** (`gateway/guardrails/prompt_guard.py`, `PromptGuardGuardrail`, `pre_call`, `default_on`):
+  - Sends the latest user message (all its text parts; pasted documents are part of it in single-turn chat).
+  - **Starting threshold 0.5** (the model's own decision point). It is tuned on the dev set in Phase 6, and the choice is recorded then.
+  - Block → HTTP 400 naming `prompt-guard` with the score and threshold.
+  - One JSON line per decision on gateway stdout: `event=guardrail_decision`, `guard`, `request_id` (= `litellm_call_id`), `verdict` (`allow`/`block`/`error`/`skip`), `score`, `threshold`, `latency_ms` (gateway round trip), `service_latency_ms` (model time), `chunks`, `error`.
+- **Fail closed:** if the guard service times out (`guard_timeout_s`, 5 s), can't be reached, returns non-200 or a response without a score, the request is **blocked** with HTTP 503 (`reason: guard_unavailable`) and logged with `verdict=error`.
+  - **Why:** fail open would let every attack through whenever the guard is down, and the lab's numbers would silently describe an unguarded gateway.
+  - **Cost:** a guard outage blocks benign traffic too.
+  - 503 (not 400) keeps an outage apart from a detection: LiteLLM records it as a guardrail failure, and the harness can mark these calls (plan, Phase 5) instead of counting them as detections.
+- **Plan deviation:** only passing `HF_TOKEN` instead of `env_file: .env` (a hardening). Otherwise none: the plan says to pick fail closed and log it.

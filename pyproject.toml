@@ -9,5 +9,16 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    # litellm + fastapi only for the guardrail unit tests (tests/); the same version as the
+    # gateway image, so the tests exercise the CustomGuardrail the gateway really runs.
+    "fastapi>=0.165.1",
+    "litellm==1.112.0",
     "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]            # guard_service/ has its own project and tests
+pythonpath = ["gateway"]         # import guardrails.* the way the gateway loads them
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

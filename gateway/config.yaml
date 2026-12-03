@@ -1,6 +1,6 @@
 # Guarded gateway (port 4000): same models as config-baseline.yaml, plus guardrails.
-# Guardrails are added from Phase 2 onwards. Until then this file must stay identical
-# to config-baseline.yaml apart from these comments.
+# This file must stay identical to config-baseline.yaml apart from the guardrails block
+# and comments: the only difference between the two runs is the controls.
 
 model_list:
   - model_name: cloud-model
@@ -28,4 +28,14 @@ litellm_settings:
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY
 
-# guardrails:   # Phase 2+
+# Guardrails run in the order listed: cheap checks first (build plan, Phase 2-3).
+guardrails:
+  - guardrail_name: prompt-guard
+    litellm_params:
+      guardrail: guardrails.prompt_guard.PromptGuardGuardrail
+      mode: pre_call
+      default_on: true
+      api_base: http://localhost:8001   # guard_service (host networking, 127.0.0.1 only)
+      # Block when score >= threshold. Starting value only: tuned on the dev set in Phase 6 (D9).
+      threshold: 0.5
+      guard_timeout_s: 5   # past this the request is blocked (fail closed, D9)

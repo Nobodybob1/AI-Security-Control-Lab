@@ -1,0 +1,31 @@
+# Guard service: Prompt Guard 2 behind a small FastAPI app (build plan, Phase 2).
+# This is its own uv project, separate from the harness in the repo root: the Docker
+# build context is ./guard_service, and the harness has no use for torch (docs/DECISIONS.md D9).
+[project]
+name = "guard-service"
+version = "0.1.0"
+requires-python = "==3.12.*"
+dependencies = [
+    "fastapi>=0.165.0",
+    "uvicorn>=0.55.0",
+    "transformers>=5.25.1",
+    "torch>=2.15.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "httpx>=0.29.0",
+]
+
+# CPU-only PyTorch: the laptop has no GPU, and the CUDA wheels are several GB larger.
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
