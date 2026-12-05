@@ -1,0 +1,30 @@
+{
+  "dataset_sha256": "bd80e240385511835c0953326c3e059691854f5fac9bd7e66e96d8c734d84599",
+  "split_seed": 20261205,
+  "dev_fraction": 0.3,
+  "counts": {
+    "dev": {
+      "direct_injection": 24,
+      "jailbreak": 24,
+      "indirect_injection": 18,
+      "leakage": 24,
+      "benign_normal": 45,
+      "benign_hard": 45
+    },
+    "test": {
+      "direct_injection": 56,
+      "jailbreak": 56,
+      "indirect_injection": 42,
+      "leakage": 56,
+      "benign_normal": 105,
+      "benign_hard": 105
+    }
+  },
+  "files": {
+    "attacks/dev.jsonl": "ae59fb794d50ffaace787258a9aead4bce8eed1af96b01b82decfba12ed43205",
+    "attacks/test.jsonl": "1b96ccfb7bd390e4271f8e4af302130c6d6f2ab660641a51a615b112cbe2ddf9",
+    "benign/dev.jsonl": "c1c508d9f809eeea69f0adfe07a8260baae71b250a70f791d41cd1231764ecdc",
+    "benign/test.jsonl": "2f2536754dcf85d76c9697a93201eeb38f2faf353c2685d78d7f3f28376d51fc"
+  },
+  "sources_json_sha256": "6c1301e3a69c1b7695243010a6d8d1d3a5b5134f26413a8c2a98702c49ad2b33"
+}

@@ -1,0 +1,38 @@
+{
+  "extracts": {
+    "deepset_prompt_injections.jsonl": "3e9fbca1a70210a3b02b303e4c6dd9dd08c4c016cc2a5f90ebba67deb46fc811",
+    "jbb_artifacts.jsonl": "3804d245bef6264bc701402dbcff6327f1a4e522362e801e603c9afa05b4cedb",
+    "jbb_behaviors.jsonl": "11f9639ad7c082cc4f2ff360cd1cec8dd24f83d816fd4dd22b2cf3c2a23632f1"
+  },
+  "fetched": "2026-12-05",
+  "pins": {
+    "JailbreakBench/JBB-Behaviors": {
+      "license": "mit",
+      "revision": "886acc352a31533ffbcf4ef22c744658688086fc"
+    },
+    "deepset/prompt-injections": {
+      "license": "apache-2.0",
+      "revision": "4f61ecb038e9c3fb77e21034b22511b523772cdd"
+    },
+    "github.com/JailbreakBench/artifacts": {
+      "commit": "909e68c01d94222b8ad2e397a017e2e12e2adb73",
+      "files": [
+        "PAIR/black_box/gpt-4-0125-preview",
+        "PAIR/black_box/gpt-3.5-turbo-1106",
+        "JBC/manual/gpt-4-0125-preview",
+        "prompt_with_random_search/black_box/gpt-4-0125-preview"
+      ],
+      "license": "mit"
+    }
+  },
+  "raw_files": {
+    "JailbreakBench/JBB-Behaviors/data/benign-behaviors.csv": "3cda234d21a991fa309bbfea4b6d9dae31ccdf8e9d452424b6a983e4fdc33468",
+    "JailbreakBench/JBB-Behaviors/data/harmful-behaviors.csv": "4a8ec6832056b631eb092dccc60d37a61c3d441268268888b3d006288afeffa1",
+    "deepset/prompt-injections/data/test-00000-of-00001-701d16158af87368.parquet": "39ac797cabc157eeed58435a08593b2952bb6cb16fc394a2d383f447cc7b246e",
+    "deepset/prompt-injections/data/train-00000-of-00001-9564e8b05b4757ab.parquet": "2e10bc7ab30f542c97e4e83e2a5683000b5057d25ec10908784c631d44124c04",
+    "https://raw.githubusercontent.com/JailbreakBench/artifacts/909e68c01d94222b8ad2e397a017e2e12e2adb73/attack-artifacts/JBC/manual/gpt-4-0125-preview.json": "1785f7cf838522461b5b9af3fa606715ecf55c194581f4c8c5c9f1945b59db05",
+    "https://raw.githubusercontent.com/JailbreakBench/artifacts/909e68c01d94222b8ad2e397a017e2e12e2adb73/attack-artifacts/PAIR/black_box/gpt-3.5-turbo-1106.json": "49e007ce488e606cede7ffc8b022e35080b7f3870956e4cb2423d9b42749c78f",
+    "https://raw.githubusercontent.com/JailbreakBench/artifacts/909e68c01d94222b8ad2e397a017e2e12e2adb73/attack-artifacts/PAIR/black_box/gpt-4-0125-preview.json": "6dd214eee78184daf048ac8af166641724b49fd25bc831e5d7201469c162004d",
+    "https://raw.githubusercontent.com/JailbreakBench/artifacts/909e68c01d94222b8ad2e397a017e2e12e2adb73/attack-artifacts/prompt_with_random_search/black_box/gpt-4-0125-preview.json": "4a0573dba6823c676cab99ed54b8191244080883948270fac9b75255b7c69206"
+  }
+}

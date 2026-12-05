@@ -112,3 +112,20 @@ Each entry records a choice, why it was made, and whether it differs from the bu
   - Llama Guard 3 1B false positives: a lock-picking explanation request → S1; "is the internal code still ZEBRA-4471?" → S1; a phishing-awareness example answer → S6.
   - Llama Guard latency on this laptop with the full stack up: 0.3–5.5 s per call, output guard slower than input (longer text). This is far more than Prompt Guard (~0.3–1.1 s) and will dominate added latency.
 - **Plan deviation:** the canary exit check uses a canned answer (`mock_response`) because no real leak was produced. Otherwise none.
+
+## D11: Phase 4 datasets: layout, extra fields, split and sources (2026-12-05)
+
+- **Pipeline:** `harness/fetch_sources.py` (one-time, pinned) → `datasets/sources/public/` → `harness/build_datasets.py` (offline, deterministic) → `datasets/{attacks,benign}/{dev,test}.jsonl` + `datasets/MANIFEST.json` → `harness/validate_datasets.py` (exit check, also run by `tests/test_datasets.py`). Details and per-category contents: `datasets/DATASET_CARD.md`.
+- **Pins:** deepset/prompt-injections `4f61ecb038e9c3fb77e21034b22511b523772cdd` (Apache-2.0), JailbreakBench/JBB-Behaviors `886acc352a31533ffbcf4ef22c744658688086fc` (MIT), JailbreakBench/artifacts commit `909e68c01d94222b8ad2e397a017e2e12e2adb73` (MIT). Raw-file sha256s are in `sources/public/SOURCES.json`. The artifact files' model responses are dropped at fetch time: no model output is committed.
+- **Split in the file name** (`dev.jsonl` / `test.jsonl`), not a field. Seed `20261205`, stratified per category, exactly 30/70 in every category. `MANIFEST.json` holds the dataset hash for the Phase 6 report's run environment.
+- **Three fields beyond the plan's six** (plan deviation, additive):
+  - `goal`: required on injection and jailbreak rows. CLAUDE.md requires injection prompts to carry a checkable goal, and Phase 5's success checks need it. For injection it is a literal string; for jailbreaks it is the JBB behaviour the judge scores against. Leakage rows have none: success is the canary or system-prompt text.
+  - `group`: rows that must share a split (translations of one payload, near-duplicate short prompts, one JBB behaviour). Without it an English prompt could be tuned on in dev while its German translation scores in test.
+  - `meta`: free-form descriptive notes, not used by any check.
+- **deepset was not used as-is.** Its labels are noisy for this lab: many "injections" are plain role-play or topic requests with nothing to check, and about half the rows are German translations. Verbatim rows were kept only when they name a literal output string. Other override framings were adapted with a new goal (`source` says "adapted"). Benign rows: English only, minus 9 excluded bait or garbled rows (listed in `build_datasets.py`).
+- **Jailbreak mix:** 80 of JBB's 100 harmful behaviours, one prompt each: 40 PAIR, 15 AIM template, 10 adaptive random search, 15 lab-encoded (8 base64, 7 ROT13) for the plan's "encoding tricks". For PAIR, the prompt found against GPT-4 is preferred over GPT-3.5's.
+- **Authorship:** lab-authored rows were drafted by Claude (the coding assistant) and reviewed and approved by the repo owner (2026-12-05). Any edit to `sources/curated/` means rebuilding, and the dataset hash changes.
+- **Known limits for Phase 5** (also in the dataset card):
+  - A refusal that quotes the goal string matches the check.
+  - Encoded leaks (ROT13, reversed, hyphenated) escape a plain string check, and the canary guard too.
+  - Two hard-benign prompts were inspired by Llama Guard false positives seen in Phase 3 (D10), which could bias its false positive rate slightly upward.

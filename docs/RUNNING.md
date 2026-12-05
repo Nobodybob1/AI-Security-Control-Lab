@@ -1,6 +1,6 @@
 # Running and testing the lab
 
-How to start the lab on the laptop, check it works, and stop it again. Status: Phase 3 (all four guards on the guarded gateway). The full measurement run (`make all`) comes in Phase 5.
+How to start the lab on the laptop, check it works, and stop it again. Status: Phase 4 (all four guards on the guarded gateway). The full measurement run (`make all`) comes in Phase 5.
 
 ## What runs where
 
@@ -49,13 +49,22 @@ Ollama runs as a system service, so it is normally already up. Check with `syste
 uv run pytest
 ```
 
-**What should happen:** `55 passed`. These test the guardrail code with fake guard services, so they don't need the stack. Takes seconds normally, but can take 2–3 minutes if the stack is running and memory is tight.
+**What should happen:** `60 passed`. These test the guardrail code with fake guard services, and validate the datasets, so they don't need the stack. Takes seconds normally, but can take 2–3 minutes if the stack is running and memory is tight.
 
 The Prompt Guard service has its own tests that load the real model:
 
 ```bash
 cd guard_service && uv run pytest
 ```
+
+### Datasets (Phase 4, no Docker needed)
+
+```bash
+uv run python -m harness.validate_datasets   # exit check: counts, labels, no dev/test overlap
+uv run python -m harness.build_datasets      # only after editing datasets/sources/curated/
+```
+
+**What should happen:** a table of 6 categories (300 attack, 300 benign, 30% dev) and `PASS`. Never edit `datasets/*/dev.jsonl` or `test.jsonl` by hand: edit the curated sources, rebuild, and the dataset hash changes. See `datasets/DATASET_CARD.md`.
 
 ## 3. Smoke test: both gateways answer
 

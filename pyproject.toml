@@ -12,13 +12,16 @@ dev = [
     # litellm + fastapi only for the guardrail unit tests (tests/); the same version as the
     # gateway image, so the tests exercise the CustomGuardrail the gateway really runs.
     "fastapi>=0.165.1",
+    "huggingface-hub>=2.5.0",
     "litellm==1.112.0",
+    "pandas>=3.1.2",
+    "pyarrow>=26.0.1",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]            # guard_service/ has its own project and tests
-pythonpath = ["gateway"]         # import guardrails.* the way the gateway loads them
+pythonpath = ["gateway", "."]    # import guardrails.* the way the gateway loads them; "." for harness.*
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
