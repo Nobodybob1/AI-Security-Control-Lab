@@ -1,6 +1,6 @@
 # AI Security Control Lab
 
-> Work in progress (Phase 1: LiteLLM gateway).
+> Work in progress (Phase 3: Llama Guard input/output guardrails and canary check).
 
 A local lab that measures how much LLM guardrails reduce attack success, and what they cost in false positives and latency. Every LLM request goes through a LiteLLM gateway. A guarded gateway runs Prompt Guard 2 and Llama Guard 3 on the input, and a canary check and Llama Guard 3 on the output. A baseline gateway runs the same models with no guards. A Python test suite sends the same attack and benign prompts through both and generates an evidence report.
 
@@ -24,3 +24,5 @@ uv run python -m harness.smoke        # every model answers through both gateway
 ```
 
 Liveness check: `curl http://127.0.0.1:4000/health/liveliness`
+
+Full guide (tests, exit checks, trying it by hand, stopping, common problems): [docs/RUNNING.md](docs/RUNNING.md).

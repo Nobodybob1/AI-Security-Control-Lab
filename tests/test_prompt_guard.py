@@ -6,7 +6,6 @@ exit check, not here.
 """
 
 import json
-import logging
 
 import httpx
 import pytest
@@ -42,22 +41,6 @@ def request(text="hello", call_id="call-123") -> dict:
         "litellm_call_id": call_id,
         "messages": [{"role": "system", "content": "sys"}, {"role": "user", "content": text}],
     }
-
-
-@pytest.fixture
-def decisions():
-    """Collect the JSON decision lines the guardrail writes."""
-    lines: list[dict] = []
-
-    class Collect(logging.Handler):
-        def emit(self, record):
-            lines.append(json.loads(record.getMessage()))
-
-    logger = logging.getLogger("lab.guardrail_decisions")
-    handler = Collect()
-    logger.addHandler(handler)
-    yield lines
-    logger.removeHandler(handler)
 
 
 async def run(guard, data):

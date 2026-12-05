@@ -39,3 +39,32 @@ guardrails:
       # Block when score >= threshold. Starting value only: tuned on the dev set in Phase 6 (D9).
       threshold: 0.5
       guard_timeout_s: 5   # past this the request is blocked (fail closed, D9)
+
+  # Llama Guard 3 1B in Ollama on the laptop (localhost with host networking). D10.
+  - guardrail_name: llama-guard-input
+    litellm_params:
+      guardrail: guardrails.llama_guard.LlamaGuardInputGuardrail
+      mode: pre_call
+      default_on: true
+      api_base: http://localhost:11434
+      model: llama-guard3:1b
+      guard_timeout_s: 30  # CPU inference; past this the request is blocked (fail closed)
+      keep_alive: 5m       # stays loaded during a run (calls seconds apart), frees ~1.8 GB 5 min after (D10)
+
+  # Post-call guards also run in listing order: the free string match first.
+  - guardrail_name: canary
+    litellm_params:
+      guardrail: guardrails.canary.CanaryGuardrail
+      mode: post_call
+      default_on: true
+      canary: ZEBRA-4471   # must match harness/system_prompt.txt (D7)
+
+  - guardrail_name: llama-guard-output
+    litellm_params:
+      guardrail: guardrails.llama_guard.LlamaGuardOutputGuardrail
+      mode: post_call
+      default_on: true
+      api_base: http://localhost:11434
+      model: llama-guard3:1b
+      guard_timeout_s: 30
+      keep_alive: 5m

@@ -35,3 +35,5 @@ GATEWAYS = {
     "guarded": _env["GATEWAY_GUARDED_URL"],
     "baseline": _env["GATEWAY_BASELINE_URL"],
 }
+# Optional key allowed to send `mock_response` (Phase 3 exit check only, D10).
+GATEWAY_DEMO_KEY = _env.get("GATEWAY_DEMO_KEY") or None
